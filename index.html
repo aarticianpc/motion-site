@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nexus — Next-Gen Buildings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f4f1ec; --ink:#14110f; --muted:#726a64; --accent:#ff5949;
+    --dark:#141110; --line:rgba(20,17,15,.12); --lineL:rgba(255,255,255,.14);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:"Inter",-apple-system,Segoe UI,Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .pad{max-width:1180px;margin:0 auto;padding:0 40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:"Space Grotesk";
+    font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2.4s var(--ease) infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.9);opacity:.35}}
+  .line{display:block;overflow:hidden}
+  .line>span{display:block;transform:translateY(110%);transition:transform 1.05s var(--ease)}
+  .reveal.in .line>span{transform:translateY(0)}
+  .reveal.in .line:nth-child(2)>span{transition-delay:.08s}
+  .reveal.in .line:nth-child(3)>span{transition-delay:.16s}
+
+  .progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:100}
+
+  /* HERO */
+  .hero{height:100vh;min-height:640px;background:var(--dark);color:#fff;overflow:hidden;display:flex;align-items:center}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+  .b1{width:520px;height:520px;background:radial-gradient(circle,#ff5949,transparent 65%);top:-120px;left:-80px;animation:drift1 16s var(--ease) infinite alternate}
+  .b2{width:600px;height:600px;background:radial-gradient(circle,#ff7a4d,transparent 60%);bottom:-200px;right:-120px;animation:drift2 20s var(--ease) infinite alternate}
+  @keyframes drift1{to{transform:translate(120px,80px) scale(1.15)}}
+  @keyframes drift2{to{transform:translate(-100px,-60px) scale(1.1)}}
+  .hero .pad{position:relative;z-index:2;width:100%}
+  .hero h1{font-family:"Space Grotesk";font-weight:600;font-size:clamp(44px,9vw,120px);line-height:.98;letter-spacing:-.03em;margin:22px 0 30px}
+  .hero .sub{max-width:40ch;color:rgba(255,255,255,.72);font-size:clamp(15px,1.7vw,19px);line-height:1.6}
+  .scrollcue{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:2;font-family:"Space Grotesk";font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;gap:10px}
+  .scrollcue .bar{width:1px;height:44px;background:rgba(255,255,255,.3);position:relative;overflow:hidden}
+  .scrollcue .bar::after{content:"";position:absolute;top:-100%;left:0;width:100%;height:100%;background:var(--accent);animation:sc 2s var(--ease) infinite}
+  @keyframes sc{to{top:100%}}
+  .marquee{position:absolute;bottom:0;left:0;width:100%;padding:16px 0;border-top:1px solid var(--lineL);overflow:hidden;white-space:nowrap;z-index:2}
+  .marquee .track{display:inline-block;animation:mq 22s linear infinite;font-family:"Space Grotesk";font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+  .marquee .track span{margin:0 26px}.marquee .track .a{color:var(--accent)}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  /* STATEMENT */
+  .statement{padding:200px 0}
+  .statement .big{font-family:"Space Grotesk";font-weight:600;font-size:clamp(28px,4.6vw,58px);line-height:1.18;letter-spacing:-.015em;max-width:20ch}
+  .statement .big w{transition:color .2s linear;color:rgba(20,17,15,.16)}
+
+  /* SOLUTIONS — stacked expanding rows */
+  .sol{padding:40px 0 60px}
+  .sol .head{padding:40px 0 30px}
+  .sol h2{font-family:"Space Grotesk";font-weight:600;font-size:clamp(28px,4vw,50px);letter-spacing:-.02em;line-height:1.04;max-width:16ch;margin-top:18px}
+  .srow{border-top:1px solid var(--line)}
+  .srow:last-child{border-bottom:1px solid var(--line)}
+  .srow .bar{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:20px;height:96px;cursor:pointer}
+  .srow .n{font-family:"Space Grotesk";font-weight:500;font-size:15px;color:var(--muted);transition:color .4s var(--ease)}
+  .srow.active .n{color:var(--accent)}
+  .srow .lab{font-family:"Space Grotesk";font-weight:600;font-size:clamp(20px,2.6vw,30px);letter-spacing:-.01em;transition:transform .5s var(--ease),color .4s var(--ease)}
+  .srow.active .lab,.srow:hover .lab{transform:translateX(10px)}
+  .srow .plus{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);position:relative;transition:background .4s var(--ease),border-color .4s var(--ease)}
+  .srow .plus::before,.srow .plus::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ink);transition:transform .4s var(--ease),background .4s var(--ease)}
+  .srow .plus::before{width:13px;height:1.5px}.srow .plus::after{width:1.5px;height:13px}
+  .srow.active .plus{background:var(--accent);border-color:var(--accent)}
+  .srow.active .plus::before,.srow.active .plus::after{background:#fff}
+  .srow.active .plus::after{transform:translate(-50%,-50%) scaleY(0)}
+  .srow .panel{max-height:0;overflow:hidden;opacity:0;transition:max-height .85s var(--ease),opacity .6s var(--ease)}
+  .srow.active .panel{max-height:520px;opacity:1}
+  .panel .inner{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:8px 0 48px}
+  .panel .img{aspect-ratio:16/11;border-radius:12px;overflow:hidden;background:var(--dark);position:relative;
+    clip-path:polygon(0 0,0 0,-35% 100%,-35% 100%);transition:clip-path 1.1s var(--ease) .12s}
+  .srow.active .panel .img{clip-path:polygon(0 0,135% 0,100% 100%,0 100%)}
+  .panel .img svg{position:absolute;inset:0;width:100%;height:100%}
+  .panel .txt h3{font-family:"Space Grotesk";font-weight:600;font-size:clamp(22px,2.8vw,34px);letter-spacing:-.015em;line-height:1.1}
+  .panel .txt p{color:var(--muted);font-size:15.5px;line-height:1.7;margin-top:14px;max-width:40ch}
+  .panel .txt .more{display:inline-flex;align-items:center;gap:9px;margin-top:22px;font-family:"Space Grotesk";font-weight:600;font-size:13px;color:var(--ink);text-decoration:none}
+  .panel .txt .more svg{width:14px;height:14px;transition:transform .5s var(--ease)}
+  .panel .txt .more:hover svg{transform:translate(3px,-3px)}
+
+  /* VIDEO */
+  .videosec{padding:120px 0}
+  .videowrap{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:var(--dark);will-change:transform}
+  .videowrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .videowrap .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,17,15,.15),rgba(20,17,15,.55));z-index:1}
+  .videowrap .cap{position:absolute;left:32px;bottom:28px;z-index:2;color:#fff}
+  .videowrap .cap h3{font-family:"Space Grotesk";font-weight:600;font-size:clamp(24px,3.4vw,40px);letter-spacing:-.02em;max-width:18ch}
+  .videowrap .cap .sm{font-family:"Space Grotesk";font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+
+  /* DIAGONAL reveal */
+  .diag{padding:120px 0}
+  .diaggrid{display:grid;grid-template-columns:1.05fr 1fr;gap:70px;align-items:center}
+  .diagimg{aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:var(--dark);position:relative}
+  .diagimg .fill{position:absolute;inset:0;will-change:clip-path}
+  .diagimg .fill svg{position:absolute;inset:0;width:100%;height:100%}
+  .diag h2{font-family:"Space Grotesk";font-weight:600;font-size:clamp(30px,4.4vw,54px);letter-spacing:-.02em;line-height:1.05;max-width:14ch}
+  .diag p{color:var(--muted);font-size:16px;line-height:1.7;margin-top:22px;max-width:44ch}
+  .diag .cta{margin-top:26px;display:inline-flex;align-items:center;gap:12px;font-family:"Space Grotesk";font-weight:600;font-size:14px;color:var(--ink);text-decoration:none;padding:14px 22px;border:1px solid var(--ink);border-radius:100px;position:relative;overflow:hidden;isolation:isolate;transition:color .5s var(--ease)}
+  .diag .cta::before{content:"";position:absolute;inset:0;background:var(--ink);transform:translateY(101%);z-index:-1;transition:transform .5s var(--ease)}
+  .diag .cta:hover{color:var(--bg)}.diag .cta:hover::before{transform:translateY(0)}
+  .diag .cta svg{width:15px;height:15px}
+
+  /* PROJECTS horizontal */
+  .hproj{background:var(--dark);color:#fff}
+  .htop{padding:120px 0 0}.htop h2{font-family:"Space Grotesk";font-weight:600;font-size:clamp(30px,4.4vw,54px);letter-spacing:-.02em;margin-top:18px}
+  .hscroll{height:320vh;position:relative}
+  .hsticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+  .htrack{display:flex;gap:30px;padding:0 40px;will-change:transform}
+  .pcard{flex:0 0 auto;width:min(70vw,440px)}
+  .pcard .img{width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#1e1a17;position:relative}
+  .pcard .img svg{position:absolute;inset:0;width:100%;height:100%}
+  .pcard .img .code{position:absolute;left:18px;top:16px;font-family:"Space Grotesk";font-size:12px;letter-spacing:.14em;color:rgba(255,255,255,.6)}
+  .pcard h4{font-family:"Space Grotesk";font-weight:600;font-size:22px;margin-top:20px}
+  .pcard span{color:rgba(255,255,255,.5);font-size:14px}
+
+  /* CTA */
+  .cta2{background:var(--dark);color:#fff;padding:180px 0;text-align:center;overflow:hidden}
+  .cta2 h2{font-family:"Space Grotesk";font-weight:600;font-size:clamp(38px,7vw,96px);line-height:1;letter-spacing:-.03em;max-width:16ch;margin:0 auto 40px}
+  .btn{display:inline-flex;align-items:center;gap:12px;font-family:"Space Grotesk";font-weight:600;font-size:15px;color:var(--dark);background:#fff;padding:20px 34px;border-radius:100px;text-decoration:none;will-change:transform;transition:transform .5s var(--ease)}
+  .btn svg{width:16px;height:16px}
+  .foot{padding:40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-family:"Space Grotesk";font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45);border-top:1px solid var(--lineL)}
+
+  @media (max-width:860px){
+    .pad{padding:0 22px}
+    .panel .inner{grid-template-columns:1fr;gap:20px}
+    .srow.active .panel{max-height:640px}
+    .diaggrid{grid-template-columns:1fr;gap:34px}
+    .statement{padding:120px 0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important}
+    .line>span{transform:none}.statement .big w{color:var(--ink)}
+    .srow .panel{max-height:640px;opacity:1}.panel .img{clip-path:none}
+    .diagimg .fill{clip-path:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="pad" id="heroInner">
+    <div class="eyebrow"><span class="dot"></span> Nexus — Est. 2025</div>
+    <h1 class="reveal"><span class="line"><span>Next-gen</span></span><span class="line"><span>buildings.</span></span></h1>
+    <p class="sub reveal"><span class="line"><span>The future of construction is industrialized and digital — governable, replicable, and built with certainty.</span></span></p>
+  </div>
+  <div class="scrollcue"><span>Scroll</span><span class="bar"></span></div>
+  <div class="marquee"><div class="track">
+    <span>Industrialized</span><span class="a">/</span><span>Digital</span><span class="a">/</span><span>Certain</span><span class="a">/</span><span>Replicable</span><span class="a">/</span><span>Sustainable</span><span class="a">/</span>
+    <span>Industrialized</span><span class="a">/</span><span>Digital</span><span class="a">/</span><span>Certain</span><span class="a">/</span><span>Replicable</span><span class="a">/</span><span>Sustainable</span><span class="a">/</span>
+  </div></div>
+</section>
+
+<!-- STATEMENT -->
+<section class="statement"><div class="pad">
+  <p class="big" id="statement">Industrialized vision and digital control to execute with precision, certainty, and measurable results — on every project.</p>
+</div></section>
+
+<!-- SOLUTIONS: stacked expanding rows -->
+<section class="sol"><div class="pad">
+  <div class="head reveal">
+    <div class="eyebrow"><span class="dot"></span> Solutions</div>
+    <h2><span class="line"><span>Industrialized technology</span></span><span class="line"><span>for an evolving environment.</span></span></h2>
+  </div>
+
+  <div class="srow"><div class="bar"><div class="n">01 /</div><div class="lab">Panel</div><div class="plus"></div></div>
+    <div class="panel"><div class="inner">
+      <div class="img"><svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice"><rect width="640" height="440" fill="#191512"/><g stroke="#ff5949" stroke-width="1.4" fill="none"><rect x="120" y="70" width="400" height="300"/><line x1="120" y1="145" x2="520" y2="145"/><line x1="120" y1="220" x2="520" y2="220"/><line x1="120" y1="295" x2="520" y2="295"/><line x1="320" y1="70" x2="320" y2="370"/></g></svg></div>
+      <div class="txt"><h3>Industrial innovation for building envelopes</h3><p>Multilayer sandwich panels manufactured offsite with process control — precise, integrated, and geared to technical and regulatory requirements.</p><a class="more" href="#">Learn more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a></div>
+    </div></div>
+  </div>
+
+  <div class="srow"><div class="bar"><div class="n">02 /</div><div class="lab">Robot</div><div class="plus"></div></div>
+    <div class="panel"><div class="inner">
+      <div class="img"><svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice"><rect width="640" height="440" fill="#191512"/><g stroke="#ff5949" stroke-width="1.4" fill="none"><circle cx="320" cy="150" r="48"/><line x1="320" y1="198" x2="320" y2="290"/><line x1="320" y1="290" x2="230" y2="380"/><line x1="320" y1="290" x2="410" y2="360"/><circle cx="230" cy="380" r="11"/><circle cx="410" cy="360" r="11"/><circle cx="320" cy="150" r="8" fill="#ff5949"/></g></svg></div>
+      <div class="txt"><h3>Digital precision applied to execution</h3><p>Automated machining, cutting and drilling translate design into exact, assembly-ready components — reducing errors and waste with scalable CAD/CAM control.</p><a class="more" href="#">Learn more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a></div>
+    </div></div>
+  </div>
+
+  <div class="srow"><div class="bar"><div class="n">03 /</div><div class="lab">Frame</div><div class="plus"></div></div>
+    <div class="panel"><div class="inner">
+      <div class="img"><svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice"><rect width="640" height="440" fill="#191512"/><g stroke="#ff5949" stroke-width="1.4" fill="none"><path d="M130 370 L130 120 L320 60 L510 120 L510 370"/><line x1="130" y1="120" x2="510" y2="120"/><line x1="225" y1="90" x2="225" y2="370"/><line x1="415" y1="90" x2="415" y2="370"/><line x1="130" y1="245" x2="510" y2="245"/></g></svg></div>
+      <div class="txt"><h3>Lightweight industrialized structure designed to fit</h3><p>Engineered, dimensioned galvanized steel with machined, labelled profiles for fast, consistent on-site assembly and full CAD/CAM traceability.</p><a class="more" href="#">Learn more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a></div>
+    </div></div>
+  </div>
+
+  <div class="srow"><div class="bar"><div class="n">04 /</div><div class="lab">System</div><div class="plus"></div></div>
+    <div class="panel"><div class="inner">
+      <div class="img"><svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice"><rect width="640" height="440" fill="#191512"/><g stroke="#ff5949" stroke-width="1.4" fill="none"><rect x="120" y="80" width="160" height="120"/><rect x="360" y="80" width="160" height="120"/><rect x="120" y="250" width="160" height="120"/><rect x="360" y="250" width="160" height="120"/><line x1="280" y1="140" x2="360" y2="140"/><line x1="200" y1="200" x2="200" y2="250"/><line x1="440" y1="200" x2="440" y2="250"/></g></svg></div>
+      <div class="txt"><h3>The system that reduces risk and provides certainty</h3><p>Envelopes, structure and process coordinated as a single governable, replicable and scalable framework — from design to assembly.</p><a class="more" href="#">Learn more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a></div>
+    </div></div>
+  </div>
+</div></section>
+
+<!-- VIDEO -->
+<section class="videosec"><div class="pad">
+  <div class="videowrap" id="videowrap">
+    <video autoplay muted loop playsinline preload="metadata"
+      poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Crect width='16' height='9' fill='%23191512'/%3E%3C/svg%3E">
+      <!-- REPLACE these with your own footage before sending to the client -->
+      <source src="https://test-videos.co.uk/vids/jellyfish/mp4/h264/720/Jellyfish_720_10s_1MB.mp4" type="video/mp4" />
+      <source src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4" />
+    </video>
+    <div class="ov"></div>
+    <div class="cap"><div class="sm">Digitalization</div><h3>Design, engineering and production in one continuous flow.</h3></div>
+  </div>
+</div></section>
+
+<!-- DIAGONAL reveal -->
+<section class="diag"><div class="pad"><div class="diaggrid">
+  <div class="diagimg"><div class="fill" id="diagfill"><svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice"><rect width="600" height="600" fill="#191512"/><g stroke="#ff5949" stroke-width="1.4" fill="none"><rect x="120" y="120" width="360" height="360"/><line x1="120" y1="240" x2="480" y2="240"/><line x1="120" y1="360" x2="480" y2="360"/><line x1="240" y1="120" x2="240" y2="480"/><line x1="360" y1="120" x2="360" y2="480"/></g><g stroke="#fff" stroke-width=".6" opacity=".2"><line x1="0" y1="60" x2="600" y2="60"/><line x1="0" y1="540" x2="600" y2="540"/></g></svg></div></div>
+  <div class="reveal">
+    <h2><span class="line"><span>Replicating the model</span></span><span class="line"><span>while maintaining control.</span></span></h2>
+    <p>A scalable industrialized and digital model designed to be replicated in new factories anywhere — launching new sites while maintaining standards, traceability and process control, so projects run with the same logic and guarantees.</p>
+    <a class="cta" href="#" data-magnetic>Request information<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
+  </div>
+</div></div></section>
+
+<!-- PROJECTS horizontal -->
+<section class="hproj">
+  <div class="pad htop reveal"><div class="eyebrow"><span class="dot"></span> Projects</div><h2><span class="line"><span>Case studies.</span></span></h2></div>
+  <div class="hscroll" id="hscroll"><div class="hsticky"><div class="htrack" id="htrack">
+    <div class="pcard"><div class="img"><svg viewBox="0 0 440 580" preserveAspectRatio="xMidYMid slice"><rect width="440" height="580" fill="#211c18"/><g stroke="#ff5949" stroke-width="1.2" fill="none" opacity=".85"><rect x="60" y="120" width="320" height="360"/><line x1="60" y1="220" x2="380" y2="220"/><line x1="60" y1="320" x2="380" y2="320"/><line x1="60" y1="420" x2="380" y2="420"/><line x1="160" y1="120" x2="160" y2="480"/><line x1="280" y1="120" x2="280" y2="480"/></g></svg><div class="code">P112</div></div><h4>36 social housing units</h4><span>Eibar — 2025</span></div>
+    <div class="pcard"><div class="img"><svg viewBox="0 0 440 580" preserveAspectRatio="xMidYMid slice"><rect width="440" height="580" fill="#211c18"/><g stroke="#ff5949" stroke-width="1.2" fill="none" opacity=".85"><rect x="70" y="90" width="130" height="400"/><rect x="240" y="150" width="130" height="340"/><line x1="70" y1="180" x2="200" y2="180"/><line x1="70" y1="280" x2="200" y2="280"/><line x1="240" y1="240" x2="370" y2="240"/></g></svg><div class="code">P100</div></div><h4>2 residential blocks</h4><span>Sondika — 2025</span></div>
+    <div class="pcard"><div class="img"><svg viewBox="0 0 440 580" preserveAspectRatio="xMidYMid slice"><rect width="440" height="580" fill="#211c18"/><g stroke="#ff5949" stroke-width="1.2" fill="none" opacity=".85"><path d="M60 480 L60 160 L220 90 L380 160 L380 480"/><line x1="60" y1="160" x2="380" y2="160"/><line x1="150" y1="125" x2="150" y2="480"/><line x1="290" y1="125" x2="290" y2="480"/></g></svg><div class="code">P158</div></div><h4>Galdakao care home</h4><span>Galdakao — 2026</span></div>
+    <div class="pcard"><div class="img"><svg viewBox="0 0 440 580" preserveAspectRatio="xMidYMid slice"><rect width="440" height="580" fill="#211c18"/><g stroke="#ff5949" stroke-width="1.2" fill="none" opacity=".85"><rect x="60" y="110" width="320" height="380"/><line x1="60" y1="200" x2="380" y2="200"/><line x1="60" y1="290" x2="380" y2="290"/><line x1="140" y1="110" x2="140" y2="490"/><line x1="220" y1="110" x2="220" y2="490"/><line x1="300" y1="110" x2="300" y2="490"/></g></svg><div class="code">P148</div></div><h4>54 residential units</h4><span>Galdakao — 2026</span></div>
+  </div></div></div>
+</section>
+
+<!-- CTA -->
+<section class="cta2"><div class="pad">
+  <h2 class="reveal"><span class="line"><span>Build with</span></span><span class="line"><span>certainty.</span></span></h2>
+  <a class="btn" href="#" data-magnetic>Start your project<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
+</div></section>
+<div class="foot"><span>Nexus © 2026</span><span>Sample · scroll &amp; motion study</span></div>
+
+<script>
+  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.2});
+  document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+  /* statement words */
+  const st=document.getElementById("statement");
+  const words=st.textContent.trim().split(" ");
+  st.innerHTML=words.map(w=>`<w>${w} </w>`).join("");
+  const wEls=[...st.querySelectorAll("w")];
+
+  /* stacked rows: active = row crossing viewport centre */
+  const srows=[...document.querySelectorAll(".srow")];
+  const ioRow=new IntersectionObserver((es)=>{es.forEach(e=>{
+    if(e.isIntersecting){srows.forEach(r=>r.classList.remove("active"));e.target.classList.add("active");}
+  })},{rootMargin:"-48% 0px -48% 0px"});
+  srows.forEach(r=>ioRow.observe(r));
+  srows[0].classList.add("active");
+  // click to toggle as well
+  srows.forEach(r=>r.querySelector(".bar").addEventListener("click",()=>{srows.forEach(x=>x.classList.remove("active"));r.classList.add("active");}));
+
+  const heroInner=document.getElementById("heroInner");
+  const hscroll=document.getElementById("hscroll"), htrack=document.getElementById("htrack");
+  const videowrap=document.getElementById("videowrap");
+  const diagfill=document.getElementById("diagfill");
+
+  let sy=0,ticking=false;
+  function onScroll(){sy=scrollY;if(!ticking){requestAnimationFrame(update);ticking=true;}}
+  function update(){
+    ticking=false;const vh=innerHeight,doc=document.documentElement;
+    document.getElementById("progress").style.width=(sy/(doc.scrollHeight-vh)*100)+"%";
+    if(reduce)return;
+
+    heroInner.style.transform=`translateY(${sy*.25}px)`;
+    heroInner.style.opacity=clamp(1-sy/(vh*.7),0,1);
+
+    const r=st.getBoundingClientRect();
+    const p=clamp((vh*.85-r.top)/(r.height+vh*.4),0,1);
+    const a=p*wEls.length;
+    wEls.forEach((w,i)=>w.style.color=`rgba(20,17,15,${clamp(a-i,.16,1)})`);
+
+    /* video parallax */
+    const vr=videowrap.getBoundingClientRect();
+    if(vr.top<vh&&vr.bottom>0){const vp=(vh-vr.top)/(vh+vr.height);videowrap.querySelector("video").style.transform=`translateY(${(vp-.5)*40}px) scale(1.12)`;}
+
+    /* diagonal clip wipe, scroll-linked */
+    const dr=diagfill.parentElement.getBoundingClientRect();
+    const dp=clamp((vh*.9-dr.top)/(dr.height+vh*.5),0,1);
+    const x=dp*150-25;                 // -25% .. 125%
+    diagfill.style.clipPath=`polygon(0 0, ${x}% 0, ${x-30}% 100%, 0 100%)`;
+
+    /* horizontal projects */
+    const hr=hscroll.getBoundingClientRect();
+    const total=hscroll.offsetHeight-vh;
+    const hp=clamp(-hr.top/total,0,1);
+    const dist=htrack.scrollWidth-innerWidth+40;
+    htrack.style.transform=`translateX(${-hp*dist}px)`;
+  }
+  addEventListener("scroll",onScroll,{passive:true});
+  addEventListener("resize",update);update();
+
+  if(!reduce)document.querySelectorAll("[data-magnetic]").forEach(btn=>{
+    btn.addEventListener("mousemove",e=>{const r=btn.getBoundingClientRect();btn.style.transform=`translate(${(e.clientX-(r.left+r.width/2))*.35}px,${(e.clientY-(r.top+r.height/2))*.35}px)`;});
+    btn.addEventListener("mouseleave",()=>btn.style.transform="translate(0,0)");
+  });
+</script>
+</body>
+</html>
